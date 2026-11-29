@@ -20,6 +20,9 @@ int main() {
     worksheet_set_paper(worksheet, 9);
     worksheet->vertical_dpi = 200;
 
+    /* Replace an initial set of page breaks in both directions. */
+    worksheet_set_h_pagebreaks(worksheet, hbreaks + 1);
+    worksheet_set_v_pagebreaks(worksheet, vbreaks + 1);
     worksheet_set_h_pagebreaks(worksheet, hbreaks);
     worksheet_set_v_pagebreaks(worksheet, vbreaks);
 

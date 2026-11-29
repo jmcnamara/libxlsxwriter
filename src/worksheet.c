@@ -10360,6 +10360,7 @@ lxw_error
 worksheet_set_h_pagebreaks(lxw_worksheet *self, lxw_row_t hbreaks[])
 {
     size_t count = 0;
+    lxw_row_t *new_breaks = NULL;
 
     if (hbreaks == NULL)
         return LXW_ERROR_NULL_PARAMETER_IGNORED;
@@ -10372,9 +10373,14 @@ worksheet_set_h_pagebreaks(lxw_worksheet *self, lxw_row_t hbreaks[])
     if (count > LXW_BREAKS_MAX)
         count = LXW_BREAKS_MAX;
 
-    self->hbreaks = calloc(count, sizeof(lxw_row_t));
-    RETURN_ON_MEM_ERROR(self->hbreaks, LXW_ERROR_MEMORY_MALLOC_FAILED);
-    memcpy(self->hbreaks, hbreaks, count * sizeof(lxw_row_t));
+    if (count) {
+        new_breaks = calloc(count, sizeof(lxw_row_t));
+        RETURN_ON_MEM_ERROR(new_breaks, LXW_ERROR_MEMORY_MALLOC_FAILED);
+        memcpy(new_breaks, hbreaks, count * sizeof(lxw_row_t));
+    }
+
+    free(self->hbreaks);
+    self->hbreaks = new_breaks;
     self->hbreaks_count = count;
 
     return LXW_NO_ERROR;
@@ -10387,6 +10393,7 @@ lxw_error
 worksheet_set_v_pagebreaks(lxw_worksheet *self, lxw_col_t vbreaks[])
 {
     size_t count = 0;
+    lxw_col_t *new_breaks = NULL;
 
     if (vbreaks == NULL)
         return LXW_ERROR_NULL_PARAMETER_IGNORED;
@@ -10399,9 +10406,14 @@ worksheet_set_v_pagebreaks(lxw_worksheet *self, lxw_col_t vbreaks[])
     if (count > LXW_BREAKS_MAX)
         count = LXW_BREAKS_MAX;
 
-    self->vbreaks = calloc(count, sizeof(lxw_col_t));
-    RETURN_ON_MEM_ERROR(self->vbreaks, LXW_ERROR_MEMORY_MALLOC_FAILED);
-    memcpy(self->vbreaks, vbreaks, count * sizeof(lxw_col_t));
+    if (count) {
+        new_breaks = calloc(count, sizeof(lxw_col_t));
+        RETURN_ON_MEM_ERROR(new_breaks, LXW_ERROR_MEMORY_MALLOC_FAILED);
+        memcpy(new_breaks, vbreaks, count * sizeof(lxw_col_t));
+    }
+
+    free(self->vbreaks);
+    self->vbreaks = new_breaks;
     self->vbreaks_count = count;
 
     return LXW_NO_ERROR;
