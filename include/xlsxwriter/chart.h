@@ -1195,13 +1195,18 @@ typedef struct lxw_chart {
 
     /**
      * A pointer to the chart x2_axis object which can be used in functions
-     * that configures the secondary X axis.
+     * that configure the secondary X axis. The secondary X axis is used by
+     * series that have been set with `chart_series_set_secondary_axis()`.
+     * It is hidden by default.
      */
     lxw_chart_axis *x2_axis;
 
     /**
      * A pointer to the chart y2_axis object which can be used in functions
-     * that configures the secondary Y axis.
+     * that configure the secondary Y axis. The secondary Y axis is used by
+     * series that have been set with `chart_series_set_secondary_axis()`.
+     * For a combined chart, the secondary Y axis properties are set via the
+     * chart that has the secondary axis series. See @ref chart_secondary_axes.
      */
     lxw_chart_axis *y2_axis;
 
@@ -1772,18 +1777,35 @@ void chart_series_set_smooth(lxw_chart_series *series, uint8_t smooth);
  *
  * @param series A series object created via `chart_add_series()`.
  *
- * The `%chart_series_set_secondary_axis()` function is used to set a series
- * to use a secondary Y axis. This is useful for displaying series with
- * different scales on the same chart.
+ * The `%chart_series_set_secondary_axis()` function is used to plot a series
+ * on the secondary Y axis of a chart. This is useful for displaying series
+ * with different scales on the same chart:
  *
  * @code
- *     lxw_chart_series *series1 = chart_add_series(chart, NULL, "=Sheet1!$A$1:$A$5");
- *     lxw_chart_series *series2 = chart_add_series(chart, NULL, "=Sheet1!$B$1:$B$5");
+ *     lxw_chart *chart = workbook_add_chart(workbook, LXW_CHART_LINE);
  *
- *     // Set the second series to use the secondary axis.
- *     chart_series_set_secondary_axis(series2);
+ *     // Configure a series that defaults to the primary axis.
+ *     chart_add_series(chart, NULL, "=Sheet1!$A$1:$A$6");
+ *
+ *     // Configure another series with a secondary axis.
+ *     lxw_chart_series *series = chart_add_series(chart, NULL, "=Sheet1!$B$1:$B$6");
+ *     chart_series_set_secondary_axis(series);
+ *
+ *     // Add some axis labels.
+ *     chart_axis_set_name(chart->y_axis,  "Y axis");
+ *     chart_axis_set_name(chart->y2_axis, "Y2 axis");
+ *
+ *     // Move the legend to the bottom for clarity.
+ *     chart_legend_set_position(chart, LXW_CHART_LEGEND_BOTTOM);
  * @endcode
  *
+ * @image html chart_series_set_secondary_axis.png
+ *
+ * The secondary Y axis is configured via the `chart->y2_axis` pointer, using
+ * the standard `chart_axis_*()` functions.
+ *
+ * See also @ref chart_secondary_axes and the @ref chart_secondary_axis.c
+ * example.
  */
 void chart_series_set_secondary_axis(lxw_chart_series *series);
 
@@ -2541,7 +2563,7 @@ void chart_series_set_error_bars_line(lxw_series_error_bars *error_bars,
  * @brief           Get an axis pointer from a chart.
  *
  * @param chart     Pointer to a lxw_chart instance to be configured.
- * @param axis_type The axis type (X or Y): #lxw_chart_axis_type.
+ * @param axis_type The axis type (X, Y, X2 or Y2): #lxw_chart_axis_type.
  *
  * The `%chart_axis_get()` function returns a pointer to a chart axis based
  * on the  #lxw_chart_axis_type:
@@ -2554,6 +2576,9 @@ void chart_series_set_error_bars_line(lxw_series_error_bars *error_bars,
  *     chart_axis_major_gridlines_set_visible(x_axis, LXW_TRUE);
  *     chart_axis_major_gridlines_set_visible(y_axis, LXW_TRUE);
  * @endcode
+ *
+ * The secondary axes, see @ref chart_secondary_axes, can be accessed in the
+ * same way via #LXW_CHART_AXIS_TYPE_X2 and #LXW_CHART_AXIS_TYPE_Y2.
  *
  * Note, the axis pointer can also be accessed directly:
  *
@@ -4030,31 +4055,92 @@ void chart_set_hole_size(lxw_chart *chart, uint8_t size);
  *
  * @return A #lxw_error code.
  *
- * The `chart_combine()` function is used to combine two different chart types
- * into a single combination chart:
+ * The `%chart_combine()` function is used to combine two different chart
+ * types into a single chart, for example a Column and a Line chart. The first
+ * chart is the primary chart and the second chart is the secondary chart. The
+ * secondary chart can share the primary chart's Y axis:
  *
  * @code
- *     // Create the primary chart (Column).
- *     lxw_chart *chart1 = workbook_add_chart(workbook, LXW_CHART_COLUMN);
+ *     // Create a new Column chart. This will be the primary chart.
+ *     lxw_chart *column_chart = workbook_add_chart(workbook, LXW_CHART_COLUMN);
  *
- *     // Create the secondary chart (Line) to be combined.
- *     lxw_chart *chart2 = workbook_add_chart(workbook, LXW_CHART_LINE);
+ *     // Configure the data series for the primary chart.
+ *     chart_add_series(column_chart, "=Sheet1!$A$1:$A$6", "=Sheet1!$B$1:$B$6");
  *
- *     // Add series to each chart.
- *     chart_add_series(chart1, NULL, "=Sheet1!$A$1:$A$5");
- *     chart_add_series(chart2, NULL, "=Sheet1!$B$1:$B$5");
+ *     // Create a new Line chart. This will be the secondary chart.
+ *     lxw_chart *line_chart = workbook_add_chart(workbook, LXW_CHART_LINE);
  *
- *     // Combine the two charts.
- *     chart_combine(chart1, chart2);
+ *     // Configure the data series for the secondary chart.
+ *     chart_add_series(line_chart, "=Sheet1!$A$1:$A$6", "=Sheet1!$C$1:$C$6");
  *
- *     // Insert the combined chart.
- *     worksheet_insert_chart(worksheet, CELL("E9"), chart1);
+ *     // Combine the charts.
+ *     chart_combine(column_chart, line_chart);
+ *
+ *     // Add some axis labels. Note, this is done via the primary chart.
+ *     chart_axis_set_name(column_chart->x_axis, "X axis");
+ *     chart_axis_set_name(column_chart->y_axis, "Y axis");
+ *
+ *     // Insert the primary chart into the worksheet.
+ *     worksheet_insert_chart(worksheet, CELL("D1"), column_chart);
  * @endcode
  *
- * The secondary chart can be placed on a secondary axis using
- * chart_series_set_secondary_axis() to differentiate data more clearly.
+ * @image html chart_combine1.png
  *
- * See @ref chart_combined.
+ * The secondary chart can also be plotted on a secondary Y axis by using
+ * `chart_series_set_secondary_axis()` on its series:
+ *
+ * @code
+ *     // Create a new Column chart. This will be the primary chart.
+ *     lxw_chart *column_chart = workbook_add_chart(workbook, LXW_CHART_COLUMN);
+ *
+ *     // Configure the data series for the primary chart.
+ *     chart_add_series(column_chart, "=Sheet1!$A$1:$A$6", "=Sheet1!$B$1:$B$6");
+ *
+ *     // Create a new Line chart. This will be the secondary chart.
+ *     lxw_chart *line_chart = workbook_add_chart(workbook, LXW_CHART_LINE);
+ *
+ *     // Configure the data series for the secondary chart. This series is
+ *     // also assigned to the secondary Y2 axis.
+ *     lxw_chart_series *series = chart_add_series(line_chart,
+ *                                                 "=Sheet1!$A$1:$A$6",
+ *                                                 "=Sheet1!$C$1:$C$6");
+ *     chart_series_set_secondary_axis(series);
+ *
+ *     // Combine the charts.
+ *     chart_combine(column_chart, line_chart);
+ *
+ *     // Add some axis labels. Note, this is done via the primary chart.
+ *     chart_axis_set_name(column_chart->x_axis, "X axis");
+ *     chart_axis_set_name(column_chart->y_axis, "Y axis");
+ *
+ *     // The Y2 axis belongs to the secondary chart so its properties are
+ *     // set via the secondary chart.
+ *     chart_axis_set_name(line_chart->y2_axis, "Y2 axis");
+ *
+ *     // Insert the primary chart into the worksheet.
+ *     worksheet_insert_chart(worksheet, CELL("D1"), column_chart);
+ * @endcode
+ *
+ * @image html chart_combine2.png
+ *
+ * The primary chart is the chart that is inserted into the worksheet. It
+ * defines the primary X and Y axes and it is used to set all of the chart
+ * properties, such as the title, legend and primary axes, apart from the
+ * secondary chart's data series and its secondary Y axis.
+ *
+ * The `%chart_combine()` function returns #LXW_ERROR_PARAMETER_VALIDATION,
+ * and the charts aren't combined, if:
+ *
+ * - More than two charts are combined, or a chart is combined with itself.
+ * - The secondary chart has already been inserted into a worksheet or
+ *   combined with another chart. The secondary chart is written as part of
+ *   the primary chart so it shouldn't be inserted separately.
+ * - The primary chart is a Scatter chart. Scatter charts can be used as the
+ *   secondary chart.
+ * - A Pie or Doughnut chart is combined with a chart of another type.
+ *
+ * See @ref chart_combined and the @ref chart_combined.c and
+ * @ref chart_pareto.c examples for more details.
  */
 lxw_error chart_combine(lxw_chart *chart, lxw_chart *chart2);
 

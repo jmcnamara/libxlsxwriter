@@ -1201,7 +1201,7 @@ An example of creating a simple chart with different patterns.
 <table  width="600">
 <tr>
   <td>@ref chart_pattern.c "&lt;&lt; chart_pattern.c"</td>
-  <td align="right">@ref chartsheet.c "chartsheet.c &gt;&gt;"</td>
+  <td align="right">@ref chart_secondary_axis.c "chart_secondary_axis.c &gt;&gt;"</td>
 </tr>
 </table>
 
@@ -1214,11 +1214,71 @@ the chart `chart_set_style()` method.
 
 
 
-@example chartsheet.c
+@example chart_secondary_axis.c
 
 <table  width="600">
 <tr>
   <td>@ref chart_styles.c "&lt;&lt; chart_styles.c"</td>
+  <td align="right">@ref chart_combined.c "chart_combined.c &gt;&gt;"</td>
+</tr>
+</table>
+
+An example of creating a Line chart with a secondary Y axis for one of the
+series. See also @ref chart_secondary_axes.
+
+@image html chart_secondary_axis.png
+
+
+
+
+
+@example chart_combined.c
+
+<table  width="600">
+<tr>
+  <td>@ref chart_secondary_axis.c "&lt;&lt; chart_secondary_axis.c"</td>
+  <td align="right">@ref chart_pareto.c "chart_pareto.c &gt;&gt;"</td>
+</tr>
+</table>
+
+An example of creating combined charts from two different chart types. In
+the first chart the Column and Line charts share the same Y axis:
+
+@image html chart_combined1.png
+
+In the second chart the Line chart is plotted on a secondary Y axis:
+
+@image html chart_combined2.png
+
+See also @ref chart_combined.
+
+
+
+
+
+@example chart_pareto.c
+
+<table  width="600">
+<tr>
+  <td>@ref chart_combined.c "&lt;&lt; chart_combined.c"</td>
+  <td align="right">@ref chartsheet.c "chartsheet.c &gt;&gt;"</td>
+</tr>
+</table>
+
+An example of creating a Pareto chart by combining a Column chart and a Line
+chart with a secondary Y axis.
+
+@image html chart_pareto.png
+
+
+
+
+
+@example chartsheet.c
+
+<table  width="600">
+<tr>
+  <td>@ref chart_pareto.c "&lt;&lt; chart_pareto.c"</td>
   <td align="right">@ref examples "Examples page &gt;&gt;"</td>
 </tr>
 </table>

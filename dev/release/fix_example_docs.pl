@@ -77,6 +77,9 @@ my @examples = (
     [ 'chart_fonts.c',          'Examples of using charts fonts' ],
     [ 'chart_pattern.c',        'Examples of using charts patterns' ],
     [ 'chart_styles.c',         'Examples of built-in charts styles' ],
+    [ 'chart_secondary_axis.c', 'Example of a chart with a secondary axis' ],
+    [ 'chart_combined.c',       'Examples of combined charts' ],
+    [ 'chart_pareto.c',         'Example of a Pareto chart' ],
     [ 'chartsheet.c',           'Example of a chartsheet chart' ],
 );
 

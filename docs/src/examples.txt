@@ -627,6 +627,39 @@ the chart `chart_set_style()` method.
 
 
 ##############################################################
+@example chart_secondary_axis.c
+
+An example of creating a Line chart with a secondary Y axis for one of the
+series. See also @ref chart_secondary_axes.
+
+@image html chart_secondary_axis.png
+
+
+##############################################################
+@example chart_combined.c
+
+An example of creating combined charts from two different chart types. In
+the first chart the Column and Line charts share the same Y axis:
+
+@image html chart_combined1.png
+
+In the second chart the Line chart is plotted on a secondary Y axis:
+
+@image html chart_combined2.png
+
+See also @ref chart_combined.
+
+
+##############################################################
+@example chart_pareto.c
+
+An example of creating a Pareto chart by combining a Column chart and a Line
+chart with a secondary Y axis.
+
+@image html chart_pareto.png
+
+
+##############################################################
 @example chartsheet.c
 
 An example of creating a simple bar chart in a chartsheet.
