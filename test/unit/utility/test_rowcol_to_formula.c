@@ -11,6 +11,8 @@
 
 #include "../../../include/xlsxwriter/utility.h"
 
+#include <string.h>
+
 
 // Test lxw_rowcol_to_formula_abs().
 CTEST(utility, lxw_rowcol_to_formula_abs) {
@@ -35,4 +37,32 @@ CTEST(utility, lxw_rowcol_to_formula_abs) {
     TEST_ROWCOL_TO_FORMULA_ABS("Sheet1", 0, 0, 0, 0, "Sheet1!$A$1");
     TEST_ROWCOL_TO_FORMULA_ABS("Sheet1", 1048576, 16384, 1048576, 16384, "Sheet1!$XFE$1048577");
 
+}
+
+// Test that lxw_rowcol_to_formula_abs() stays within the bounds of the
+// LXW_MAX_FORMULA_RANGE_LENGTH buffer when the sheetname is overlong.
+CTEST(utility, lxw_rowcol_to_formula_abs_long_sheetname) {
+
+    char buffer[LXW_MAX_FORMULA_RANGE_LENGTH + 32];
+    char expected[LXW_MAX_FORMULA_RANGE_LENGTH];
+    char sheetname[200];
+    size_t i;
+
+    memset(sheetname, 'A', sizeof(sheetname) - 1);
+    sheetname[sizeof(sheetname) - 1] = '\0';
+
+    // Add a guard area after the part of the buffer that the function owns.
+    memset(buffer, 0, sizeof(buffer));
+    memset(&buffer[LXW_MAX_FORMULA_RANGE_LENGTH], '~', 32);
+
+    lxw_rowcol_to_formula_abs(buffer, sheetname, 0, 0, 5, 0);
+
+    // The sheetname is truncated to the space reserved for it.
+    memset(expected, 'A', LXW_MAX_SHEETNAME_LENGTH - 1);
+    strcpy(&expected[LXW_MAX_SHEETNAME_LENGTH - 1], "!$A$1:$A$6");
+
+    ASSERT_STR(expected, buffer);
+
+    for (i = LXW_MAX_FORMULA_RANGE_LENGTH; i < sizeof(buffer); i++)
+        ASSERT_EQUAL('~', buffer[i]);
 }

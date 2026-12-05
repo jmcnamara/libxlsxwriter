@@ -220,7 +220,14 @@ lxw_rowcol_to_formula_abs(char *formula, const char *sheetname,
     size_t pos;
     char *quoted_name = lxw_quote_sheetname(sheetname);
 
-    strncpy(formula, quoted_name, LXW_MAX_FORMULA_RANGE_LENGTH - 1);
+    if (!quoted_name) {
+        formula[0] = '\0';
+        return;
+    }
+
+    /* The formula buffer only reserves LXW_MAX_SHEETNAME_LENGTH for the
+     * sheetname. The remainder is needed for the cell range below. */
+    lxw_snprintf(formula, LXW_MAX_SHEETNAME_LENGTH, "%s", quoted_name);
     free(quoted_name);
 
     /* Get the end of the sheetname. */
