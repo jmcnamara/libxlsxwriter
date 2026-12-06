@@ -6406,12 +6406,25 @@ chart_series_set_trendline(lxw_chart_series *series, uint8_t type,
         return;
     }
 
-    if (type == LXW_CHART_TRENDLINE_TYPE_POLY
-        || type == LXW_CHART_TRENDLINE_TYPE_AVERAGE) {
+    /* Check the polynomial order range. */
+    if (type == LXW_CHART_TRENDLINE_TYPE_POLY) {
+        if (value < 2 || value > 6) {
+            LXW_WARN_FORMAT1("chart_series_set_trendline(): polynomial "
+                             "order '%d' must be in the Excel range 2-6",
+                             value);
+            return;
+        }
 
+        series->trendline_value_type = type;
+    }
+
+    /* Check the moving average period range. The upper limit of 255 is
+     * enforced by the uint8_t type. */
+    if (type == LXW_CHART_TRENDLINE_TYPE_AVERAGE) {
         if (value < 2) {
-            LXW_WARN("chart_series_set_trendline(): order/period value must "
-                     "be >= 2 for Polynomial and Moving Average types");
+            LXW_WARN_FORMAT1("chart_series_set_trendline(): moving average "
+                             "period '%d' must be in the Excel range 2-255",
+                             value);
             return;
         }
 

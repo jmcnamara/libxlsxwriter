@@ -2187,8 +2187,9 @@ void chart_series_set_labels_pattern(lxw_chart_series *series,
  * @image html chart_trendline2.png
  *
  * The `value` parameter corresponds to *order* for a polynomial trendline
- * and *period* for a Moving Average trendline. It both cases it must be >= 2.
- * The `value` parameter  is ignored for all other trendlines:
+ * and *period* for a Moving Average trendline. The range for the polynomial
+ * *order* is 2-6 and the range for the Moving Average *period* is 2-255. The
+ * `value` parameter is ignored for all other trendlines:
  *
  * @code
  *     chart_series_set_trendline(series, LXW_CHART_TRENDLINE_TYPE_AVERAGE, 2);
