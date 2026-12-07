@@ -613,7 +613,7 @@ lxw_str_tolower(char *str)
     int i;
 
     for (i = 0; str[i]; i++)
-        str[i] = tolower(str[i]);
+        str[i] = tolower((unsigned char) str[i]);
 }
 
 /* Simple check for empty strings. */
