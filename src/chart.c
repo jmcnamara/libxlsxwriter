@@ -642,6 +642,46 @@ _chart_set_range(lxw_series_range *range, const char *sheetname,
     range->formula = lxw_strdup(formula);
 }
 
+/*
+ * Check the sheetname passed to the chart range functions. It must be
+ * non-NULL and within Excel's sheetname length limit.
+ */
+STATIC uint8_t
+_chart_check_sheetname(const char *function_name, const char *sheetname)
+{
+    size_t length;
+    size_t i;
+
+    if (!sheetname) {
+        LXW_WARN_FORMAT1("%s(): sheetname must be specified", function_name);
+        return LXW_FALSE;
+    }
+
+    length = lxw_utf16_strlen(sheetname);
+
+    /* A sheetname that is already quoted, like 'Sheet 1', is measured without
+     * the outer quotes and with any escaped '' counted as one character. */
+    if (sheetname[0] == '\'' && length >= 2) {
+        length -= 2;
+
+        for (i = 1; sheetname[i] && sheetname[i + 1]; i++) {
+            if (sheetname[i] == '\'' && sheetname[i + 1] == '\'') {
+                length--;
+                i++;
+            }
+        }
+    }
+
+    if (length > LXW_SHEETNAME_MAX) {
+        LXW_WARN_FORMAT2
+            ("%s(): sheetname '%s' exceeds Excel's limit of 31 characters",
+             function_name, sheetname);
+        return LXW_FALSE;
+    }
+
+    return LXW_TRUE;
+}
+
 /*****************************************************************************
  *
  * XML functions.
@@ -5886,11 +5926,8 @@ void
 chart_series_set_name_range(lxw_chart_series *series, const char *sheetname,
                             lxw_row_t row, lxw_col_t col)
 {
-    if (!sheetname) {
-        LXW_WARN("chart_series_set_name_range(): "
-                 "sheetname must be specified");
+    if (!_chart_check_sheetname("chart_series_set_name_range", sheetname))
         return;
-    }
 
     /* Start and end row, col are the same for single cell range. */
     _chart_set_range(series->title.range, sheetname, row, col, row, col);
@@ -5904,11 +5941,8 @@ chart_series_set_categories(lxw_chart_series *series, const char *sheetname,
                             lxw_row_t first_row, lxw_col_t first_col,
                             lxw_row_t last_row, lxw_col_t last_col)
 {
-    if (!sheetname) {
-        LXW_WARN("chart_series_set_categories(): "
-                 "sheetname must be specified");
+    if (!_chart_check_sheetname("chart_series_set_categories", sheetname))
         return;
-    }
 
     _chart_set_range(series->categories, sheetname,
                      first_row, first_col, last_row, last_col);
@@ -5922,10 +5956,8 @@ chart_series_set_values(lxw_chart_series *series, const char *sheetname,
                         lxw_row_t first_row, lxw_col_t first_col,
                         lxw_row_t last_row, lxw_col_t last_col)
 {
-    if (!sheetname) {
-        LXW_WARN("chart_series_set_values(): sheetname must be specified");
+    if (!_chart_check_sheetname("chart_series_set_values", sheetname))
         return;
-    }
 
     _chart_set_range(series->values, sheetname,
                      first_row, first_col, last_row, last_col);
@@ -6685,10 +6717,8 @@ void
 chart_axis_set_name_range(lxw_chart_axis *axis, const char *sheetname,
                           lxw_row_t row, lxw_col_t col)
 {
-    if (!sheetname) {
-        LXW_WARN("chart_axis_set_name_range(): sheetname must be specified");
+    if (!_chart_check_sheetname("chart_axis_set_name_range", sheetname))
         return;
-    }
 
     /* Start and end row, col are the same for single cell range. */
     _chart_set_range(axis->title.range, sheetname, row, col, row, col);
@@ -7122,10 +7152,8 @@ void
 chart_title_set_name_range(lxw_chart *self, const char *sheetname,
                            lxw_row_t row, lxw_col_t col)
 {
-    if (!sheetname) {
-        LXW_WARN("chart_title_set_name_range(): sheetname must be specified");
+    if (!_chart_check_sheetname("chart_title_set_name_range", sheetname))
         return;
-    }
 
     /* Start and end row, col are the same for single cell range. */
     _chart_set_range(self->title.range, sheetname, row, col, row, col);
