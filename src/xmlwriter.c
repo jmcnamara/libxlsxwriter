@@ -348,7 +348,8 @@ lxw_escape_url_characters(const char *string, uint8_t escape_hash)
                 break;
             case '%':
                 /* Only escape % if it isn't already an escape. */
-                if (!isxdigit(*(string + 1)) || !isxdigit(*(string + 2))) {
+                if (!isxdigit((unsigned char) *(string + 1))
+                    || !isxdigit((unsigned char) *(string + 2))) {
                     lxw_snprintf(p_encoded, escape_len + 1, "%%%2x", *string);
                     p_encoded += escape_len;
                 }
