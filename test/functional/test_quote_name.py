@@ -34,3 +34,6 @@ class TestCompareXLSXFiles(base_test_class.XLSXBaseTest):
 
     def test_quote_name07(self):
         self.run_exe_test('test_quote_name07')
+
+    def test_quote_name08(self):
+        self.run_exe_test('test_quote_name08')

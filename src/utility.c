@@ -633,6 +633,99 @@ lxw_str_is_empty(const char *str)
         return 0;
 }
 
+/*
+ * Read the digits at the start of a string as a number. Returns the number of
+ * digits read. Values larger than "limit" are clamped to limit + 1 so that
+ * long digit strings don't overflow.
+ */
+STATIC size_t
+_read_ref_number(const char *str, uint32_t limit, uint32_t *number)
+{
+    size_t i = 0;
+    uint32_t value = 0;
+
+    while (isdigit((unsigned char) str[i])) {
+        if (value <= limit)
+            value = value * 10 + (uint32_t) (str[i] - '0');
+
+        if (value > limit)
+            value = limit + 1;
+
+        i++;
+    }
+
+    *number = value;
+
+    return i;
+}
+
+/*
+ * Check if a worksheet name, which only contains word characters and ".",
+ * would be read as something other than a sheetname in a formula reference.
+ * These are the same rules as quote_sheetname() in the Python XlsxWriter.
+ */
+STATIC uint8_t
+_sheetname_is_ref_like(const char *str)
+{
+    size_t i = 0;
+    size_t num_digits;
+    uint32_t col = 0;
+    uint32_t number;
+    uint8_t has_r = LXW_FALSE;
+
+    /* Rule 2. Sheet names that start with a digit or "." must be quoted. */
+    if (isdigit((unsigned char) str[0]) || str[0] == '.')
+        return LXW_TRUE;
+
+    /* Rule 3. Sheet names that are a valid A1 style cell reference, within
+     * the Excel row and column limits, must be quoted. */
+    while (i < 3 && isalpha((unsigned char) str[i])) {
+        col = col * 26
+            + (uint32_t) (toupper((unsigned char) str[i]) - 'A' + 1);
+        i++;
+    }
+
+    if (i > 0) {
+        num_digits = _read_ref_number(&str[i], LXW_ROW_MAX, &number);
+
+        if (num_digits && str[i + num_digits] == '\0'
+            && col <= LXW_COL_MAX && number >= 1 && number <= LXW_ROW_MAX)
+            return LXW_TRUE;
+    }
+
+    /* Rule 4. Sheet names that start with a valid R1C1 style reference must
+     * be quoted. Any characters after the reference are ignored by Excel. */
+    i = 0;
+    if (toupper((unsigned char) str[0]) == 'R') {
+        has_r = LXW_TRUE;
+        i++;
+
+        /* Rule 4a. Names that start with an R1 style row reference. */
+        if (_read_ref_number(&str[i], LXW_ROW_MAX, &number)
+            && number >= 1 && number <= LXW_ROW_MAX)
+            return LXW_TRUE;
+    }
+
+    if (toupper((unsigned char) str[i]) == 'C') {
+        i++;
+
+        /* Rule 4b. Names that start with a C1 or RC1 style reference. */
+        if (_read_ref_number(&str[i], LXW_COL_MAX, &number)
+            && number >= 1 && number <= LXW_COL_MAX)
+            return LXW_TRUE;
+
+        /* Rule 4c. The single R1C1 references "C" and "RC". */
+        if (str[i] == '\0')
+            return LXW_TRUE;
+    }
+
+    /* Rule 4c. The single R1C1 reference "R". */
+    if (has_r && str[1] == '\0')
+        return LXW_TRUE;
+
+    return LXW_FALSE;
+}
+
 /* Create a quoted version of the worksheet name, or return an unmodified
  * copy if it doesn't required quoting. */
 char *
@@ -660,6 +753,9 @@ lxw_quote_sheetname(const char *str)
             number_of_quotes++;
         }
     }
+
+    if (!needs_quoting && len && _sheetname_is_ref_like(str))
+        needs_quoting = 1;
 
     if (!needs_quoting) {
         return lxw_strdup(str);
