@@ -11750,6 +11750,9 @@ worksheet_set_vba_name(lxw_worksheet *self, const char *name)
         return LXW_ERROR_NULL_PARAMETER_IGNORED;
     }
 
+    /* Free any previously allocated resource. */
+    free(self->vba_codename);
+
     self->vba_codename = lxw_strdup(name);
 
     return LXW_NO_ERROR;
@@ -11761,6 +11764,9 @@ worksheet_set_vba_name(lxw_worksheet *self, const char *name)
 void
 worksheet_set_comments_author(lxw_worksheet *self, const char *author)
 {
+    /* Free any previously allocated resource. */
+    free(self->comment_author);
+
     self->comment_author = lxw_strdup(author);
 }
 
