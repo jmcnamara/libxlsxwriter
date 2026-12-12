@@ -646,6 +646,23 @@ _chart_set_range(lxw_series_range *range, const char *sheetname,
 }
 
 /*
+ * Clear any existing chart/series/axis title name, range formula and range
+ * sheetname so that the last name set by the user is the one that is used.
+ */
+STATIC void
+_chart_clear_title_name(lxw_chart_title *title)
+{
+    free(title->name);
+    title->name = NULL;
+
+    free(title->range->formula);
+    title->range->formula = NULL;
+
+    free(title->range->sheetname);
+    title->range->sheetname = NULL;
+}
+
+/*
  * Check the sheetname passed to the chart range functions. It must be
  * non-NULL and within Excel's sheetname length limit.
  */
@@ -5916,15 +5933,13 @@ chart_series_set_name(lxw_chart_series *series, const char *name)
     if (!name)
         return;
 
-    /* Free any previously allocated resource. */
-    if (name[0] == '=') {
-        free(series->title.range->formula);
+    /* Clear any previous title name or range. */
+    _chart_clear_title_name(&series->title);
+
+    if (name[0] == '=')
         series->title.range->formula = lxw_strdup(name + 1);
-    }
-    else {
-        free(series->title.name);
+    else
         series->title.name = lxw_strdup(name);
-    }
 }
 
 /*
@@ -5936,6 +5951,9 @@ chart_series_set_name_range(lxw_chart_series *series, const char *sheetname,
 {
     if (!_chart_check_sheetname("chart_series_set_name_range", sheetname))
         return;
+
+    /* Clear any previous title name or range. */
+    _chart_clear_title_name(&series->title);
 
     /* Start and end row, col are the same for single cell range. */
     _chart_set_range(series->title.range, sheetname, row, col, row, col);
@@ -6712,15 +6730,13 @@ chart_axis_set_name(lxw_chart_axis *axis, const char *name)
     if (!name)
         return;
 
-    /* Free any previously allocated resource. */
-    if (name[0] == '=') {
-        free(axis->title.range->formula);
+    /* Clear any previous title name or range. */
+    _chart_clear_title_name(&axis->title);
+
+    if (name[0] == '=')
         axis->title.range->formula = lxw_strdup(name + 1);
-    }
-    else {
-        free(axis->title.name);
+    else
         axis->title.name = lxw_strdup(name);
-    }
 }
 
 /*
@@ -6732,6 +6748,9 @@ chart_axis_set_name_range(lxw_chart_axis *axis, const char *sheetname,
 {
     if (!_chart_check_sheetname("chart_axis_set_name_range", sheetname))
         return;
+
+    /* Clear any previous title name or range. */
+    _chart_clear_title_name(&axis->title);
 
     /* Start and end row, col are the same for single cell range. */
     _chart_set_range(axis->title.range, sheetname, row, col, row, col);
@@ -7152,15 +7171,13 @@ chart_title_set_name(lxw_chart *self, const char *name)
     if (!name)
         return;
 
-    /* Free any previously allocated resource. */
-    if (name[0] == '=') {
-        free(self->title.range->formula);
+    /* Clear any previous title name or range. */
+    _chart_clear_title_name(&self->title);
+
+    if (name[0] == '=')
         self->title.range->formula = lxw_strdup(name + 1);
-    }
-    else {
-        free(self->title.name);
+    else
         self->title.name = lxw_strdup(name);
-    }
 }
 
 /*
@@ -7172,6 +7189,9 @@ chart_title_set_name_range(lxw_chart *self, const char *sheetname,
 {
     if (!_chart_check_sheetname("chart_title_set_name_range", sheetname))
         return;
+
+    /* Clear any previous title name or range. */
+    _chart_clear_title_name(&self->title);
 
     /* Start and end row, col are the same for single cell range. */
     _chart_set_range(self->title.range, sheetname, row, col, row, col);
