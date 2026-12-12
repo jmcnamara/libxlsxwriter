@@ -1,5 +1,10 @@
 # libxlsxwriter: Submitting Pull Requests
 
+**Update December 2026**: PRs are no longer being accepted without a prior
+agreement with the maintainer. Open an issue to report a bug or to propose a
+feature change (step 1 below) and then wait for a response from the maintainer.
+
+
 # Pull Requests and Contributing to Libxlsxwriter
 
 All patches and pull requests are welcome but in general you should start with
