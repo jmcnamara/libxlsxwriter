@@ -625,6 +625,9 @@ _chart_set_range(lxw_series_range *range, const char *sheetname,
 {
     char formula[LXW_MAX_FORMULA_RANGE_LENGTH] = { 0 };
 
+    /* Free any existing sheetname. */
+    free(range->sheetname);
+
     /* Set the range properties. */
     range->sheetname = lxw_strdup(sheetname);
     range->first_row = first_row;
@@ -5913,10 +5916,15 @@ chart_series_set_name(lxw_chart_series *series, const char *name)
     if (!name)
         return;
 
-    if (name[0] == '=')
+    /* Free any previously allocated resource. */
+    if (name[0] == '=') {
+        free(series->title.range->formula);
         series->title.range->formula = lxw_strdup(name + 1);
-    else
+    }
+    else {
+        free(series->title.name);
         series->title.name = lxw_strdup(name);
+    }
 }
 
 /*
@@ -6704,10 +6712,15 @@ chart_axis_set_name(lxw_chart_axis *axis, const char *name)
     if (!name)
         return;
 
-    if (name[0] == '=')
+    /* Free any previously allocated resource. */
+    if (name[0] == '=') {
+        free(axis->title.range->formula);
         axis->title.range->formula = lxw_strdup(name + 1);
-    else
+    }
+    else {
+        free(axis->title.name);
         axis->title.name = lxw_strdup(name);
+    }
 }
 
 /*
@@ -7139,10 +7152,15 @@ chart_title_set_name(lxw_chart *self, const char *name)
     if (!name)
         return;
 
-    if (name[0] == '=')
+    /* Free any previously allocated resource. */
+    if (name[0] == '=') {
+        free(self->title.range->formula);
         self->title.range->formula = lxw_strdup(name + 1);
-    else
+    }
+    else {
+        free(self->title.name);
         self->title.name = lxw_strdup(name);
+    }
 }
 
 /*
@@ -7269,6 +7287,9 @@ chart_legend_delete_series(lxw_chart *self, int16_t delete_series[])
     /* The maximum number of series in a chart is 255. */
     if (count > 255)
         count = 255;
+
+    /* Free any previously allocated resource. */
+    free(self->delete_series);
 
     self->delete_series = calloc(count, sizeof(int16_t));
     RETURN_ON_MEM_ERROR(self->delete_series, LXW_ERROR_MEMORY_MALLOC_FAILED);

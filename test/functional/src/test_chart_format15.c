@@ -45,6 +45,10 @@ int main() {
 
     chart_series_set_trendline(series, LXW_CHART_TRENDLINE_TYPE_LINEAR, 0);
 
+    /* Set values that are overwritten below to test for leaks. */
+    int16_t names0[] = {1, -1};
+    chart_legend_delete_series(chart, names0);
+
     int16_t names[] = {2, 0, -1};
     chart_legend_delete_series(chart, names);
 

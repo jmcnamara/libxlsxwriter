@@ -37,6 +37,11 @@ int main() {
     chart_add_series(chart, NULL, "=Sheet1!$B$1:$B$5");
     chart_add_series(chart, NULL, "=Sheet1!$C$1:$C$5");
 
+    /* Set values that are overwritten below to test for leaks. */
+    chart_axis_set_name(chart->x_axis, "Foo");
+    chart_axis_set_name(chart->y_axis, "Bar");
+    chart_title_set_name(chart, "Baz");
+
     chart_axis_set_name(chart->x_axis, "Apple");
     chart_axis_set_name(chart->y_axis, "Pear");
     chart_title_set_name(chart, "Title");

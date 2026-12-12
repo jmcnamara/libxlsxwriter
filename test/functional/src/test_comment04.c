@@ -25,6 +25,9 @@ int main() {
     worksheet_write_string(worksheet3, CELL("A1"), "Bar", NULL);
     worksheet_write_comment(worksheet3, CELL("C7"), "More text");
 
+    /* Set values that are overwritten below to test for leaks. */
+    worksheet_set_comments_author(worksheet1, "Foo");
+
     worksheet_set_comments_author(worksheet1, "John");
     worksheet_set_comments_author(worksheet3, "John");
 

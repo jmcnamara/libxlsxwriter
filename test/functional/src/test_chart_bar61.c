@@ -36,6 +36,8 @@ int main() {
     lxw_chart_series *series1 = chart_add_series(chart, NULL, NULL);
     lxw_chart_series *series2 = chart_add_series(chart, NULL, NULL);
 
+    /* Set values that are overwritten below to test for leaks. */
+    chart_series_set_categories(series1, "Sheet1", 0, 1, 4, 1);
 
     chart_series_set_categories(series1, "Sheet1", 0, 0, 4, 0);
     chart_series_set_values(    series1, "Sheet1", 0, 1, 4, 1);

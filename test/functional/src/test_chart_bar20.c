@@ -39,6 +39,10 @@ int main() {
     lxw_chart_series *series2 = chart_add_series(chart, NULL, "=Sheet1!$B$1:$B$5");
     lxw_chart_series *series3 = chart_add_series(chart, NULL, "=Sheet1!$C$1:$C$5");
 
+    /* Set values that are overwritten below to test for leaks. */
+    chart_series_set_name(series2, "Foo");
+    chart_series_set_name(series3, "=Sheet1!$A$1");
+
     chart_series_set_name(series2, "Apple");
     chart_series_set_name(series3, "=Sheet1!$A$7");
 

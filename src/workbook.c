@@ -2829,6 +2829,9 @@ workbook_add_vba_project(lxw_workbook *self, const char *filename)
     }
     fclose(filehandle);
 
+    /* Free any previously allocated resource. */
+    free(self->vba_project);
+
     self->vba_project = lxw_strdup(filename);
 
     return LXW_NO_ERROR;
@@ -2864,6 +2867,9 @@ workbook_add_signed_vba_project(lxw_workbook *self,
     }
     fclose(filehandle);
 
+    /* Free any previously allocated resource. */
+    free(self->vba_project_signature);
+
     self->vba_project_signature = lxw_strdup(signature);
 
     return LXW_NO_ERROR;
@@ -2885,6 +2891,9 @@ workbook_set_vba_name(lxw_workbook *self, const char *name)
                         "'name' cannot be an empty string.");
         return LXW_ERROR_PARAMETER_IS_EMPTY;
     }
+
+    /* Free any previously allocated resource. */
+    free(self->vba_codename);
 
     self->vba_codename = lxw_strdup(name);
 
