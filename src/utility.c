@@ -633,35 +633,134 @@ lxw_str_is_empty(const char *str)
         return 0;
 }
 
+/*
+ * Convert the leading digits of a string to a number. The value stops
+ * growing once it exceeds the Excel row limit, which is enough for the
+ * row/column range checks below and avoids overflow.
+ */
+static uint32_t
+_sheetname_number(const char *str)
+{
+    uint32_t number = 0;
+
+    while (isdigit((unsigned char) *str)) {
+        if (number <= LXW_ROW_MAX)
+            number = number * 10 + (*str - '0');
+        str++;
+    }
+
+    return number;
+}
+
+/*
+ * Check if a sheetname needs to be quoted when used in a reference. The rules
+ * follow Excel's behavior. Only ASCII characters are treated as word
+ * characters, so names with any non-ASCII characters are always quoted (which
+ * isn't the case in Excel).
+ */
+static uint8_t
+_sheetname_needs_quoting(const char *str)
+{
+    const char *number_part;
+    size_t prefix_len;
+    size_t i;
+    uint8_t prefix_is_alpha = LXW_TRUE;
+    uint32_t row;
+    uint32_t col;
+
+    /* Rule 1. Sheetnames that contain anything other than word characters
+     * and "." must be quoted. */
+    for (i = 0; str[i]; i++) {
+        if (!isalnum((unsigned char) str[i]) && str[i] != '_'
+            && str[i] != '.')
+            return LXW_TRUE;
+    }
+
+    /* Rule 2. Sheetnames that start with a digit or "." must be quoted. */
+    if (isdigit((unsigned char) str[0]) || str[0] == '.')
+        return LXW_TRUE;
+
+    /* Split names that look like A1 or R1C1 references into a leading
+     * string and a trailing number part. */
+    prefix_len = strcspn(str, "0123456789");
+    number_part = str + prefix_len;
+
+    for (i = 0; i < prefix_len; i++) {
+        if (!isalpha((unsigned char) str[i]))
+            prefix_is_alpha = LXW_FALSE;
+    }
+
+    /* Rule 3. Sheetnames that are valid A1 style cell references, within
+     * the Excel row/column limits, must be quoted. */
+    if (*number_part && prefix_is_alpha && prefix_len >= 1 && prefix_len <= 3
+        && strspn(number_part, "0123456789") == strlen(number_part)) {
+
+        col = 0;
+        for (i = 0; i < prefix_len; i++)
+            col = col * 26 + (toupper((unsigned char) str[i]) - 'A' + 1);
+
+        row = _sheetname_number(number_part);
+
+        return row > 0 && row <= LXW_ROW_MAX && col <= LXW_COL_MAX;
+    }
+
+    /* Rule 4. Sheetnames that *start* with a valid RC style reference must
+     * be quoted. Excel ignores any characters after the reference. */
+
+    /* Rule 4a. Names that start with an R1 style reference. */
+    if (*number_part && prefix_len == 1
+        && toupper((unsigned char) str[0]) == 'R') {
+        row = _sheetname_number(number_part);
+
+        return row > 0 && row <= LXW_ROW_MAX;
+    }
+
+    /* Rule 4b. Names that start with a C1 or RC1 style reference. */
+    if (*number_part
+        && ((prefix_len == 1 && toupper((unsigned char) str[0]) == 'C')
+            || (prefix_len == 2 && toupper((unsigned char) str[0]) == 'R'
+                && toupper((unsigned char) str[1]) == 'C'))) {
+        col = _sheetname_number(number_part);
+
+        return col > 0 && col <= LXW_COL_MAX;
+    }
+
+    /* Rule 4c. The single R, C and RC references. */
+    if (lxw_strcasecmp(str, "R") == 0 || lxw_strcasecmp(str, "C") == 0
+        || lxw_strcasecmp(str, "RC") == 0)
+        return LXW_TRUE;
+
+    /* Rule 5. Sheetnames that are boolean values must be quoted. */
+    if (lxw_strcasecmp(str, "TRUE") == 0 || lxw_strcasecmp(str, "FALSE") == 0)
+        return LXW_TRUE;
+
+    return LXW_FALSE;
+}
+
 /* Create a quoted version of the worksheet name, or return an unmodified
  * copy if it doesn't required quoting. */
 char *
 lxw_quote_sheetname(const char *str)
 {
-
-    uint8_t needs_quoting = 0;
     size_t number_of_quotes = 2;
     size_t i, j;
-    size_t len = strlen(str);
+    size_t len;
+
+    if (!str)
+        return NULL;
 
     /* Don't quote the sheetname if it is already quoted. */
     if (str[0] == '\'')
         return lxw_strdup(str);
 
-    /* Check if the sheetname contains any characters that require it
-     * to be quoted. Also check for single quotes within the string. */
+    /* Count any single quotes within the string. */
+    len = strlen(str);
     for (i = 0; i < len; i++) {
-        if (!isalnum((unsigned char) str[i]) && str[i] != '_'
-            && str[i] != '.')
-            needs_quoting = 1;
-
-        if (str[i] == '\'') {
-            needs_quoting = 1;
+        if (str[i] == '\'')
             number_of_quotes++;
-        }
     }
 
-    if (!needs_quoting) {
+    if (!_sheetname_needs_quoting(str)) {
         return lxw_strdup(str);
     }
     else {
