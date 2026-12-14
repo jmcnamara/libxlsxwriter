@@ -1540,11 +1540,21 @@ char *
 _validation_list_to_csv(const char **list)
 {
     size_t i = 0;
+    size_t length = 0;
     char *str;
 
+    /* Get the byte length of the list. The Excel limit checked by the
+     * caller is in UTF-16 characters, which doesn't bound the number of
+     * UTF-8 bytes. */
+    while (list[i]) {
+        /* Include commas in the length. */
+        length += 1 + strlen(list[i]);
+        i++;
+    }
+
     /* Create a buffer for the concatenated, and quoted, string. */
-    /* Allow for 4 byte UTF-8 chars and add 3 bytes for quotes and EOL. */
-    str = calloc(1, LXW_VALIDATION_MAX_STRING_LENGTH * 4 + 3);
+    /* Add 3 bytes for the quotes and EOL. */
+    str = calloc(1, length + 3);
     if (!str)
         return NULL;
 
