@@ -5998,6 +5998,7 @@ STATIC void _worksheet_write_tab_color(lxw_worksheet *worksheet);
 STATIC void _worksheet_write_sheet_protection(lxw_worksheet *worksheet,
                                               lxw_protection_obj *protect);
 STATIC void _worksheet_write_data_validations(lxw_worksheet *self);
+char *_validation_list_to_csv(const char **list);
 
 STATIC double _pixels_to_height(double pixels);
 STATIC double _pixels_to_width(double pixels);
