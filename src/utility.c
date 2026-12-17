@@ -112,6 +112,36 @@ lxw_col_to_name(char *col_name, lxw_col_t col_num, uint8_t absolute)
 }
 
 /*
+ * Write the 1-based row number of a zero indexed row as decimal text. This
+ * is the same text as snprintf("%d") but avoids its cost, which is
+ * significant when writing large worksheets. Rows outside the Excel range
+ * use the original bounded snprintf() so the output is unchanged.
+ */
+static void
+_row_to_name(char *row_name, lxw_row_t row)
+{
+    char digits[sizeof("1048576")];
+    int n = 0;
+
+    if (row >= LXW_ROW_MAX) {
+        lxw_snprintf(row_name, LXW_MAX_ROW_NAME_LENGTH, "%d", ++row);
+        return;
+    }
+
+    row++;
+
+    do {
+        digits[n++] = (char) ('0' + row % 10);
+        row /= 10;
+    } while (row);
+
+    while (n)
+        *row_name++ = digits[--n];
+
+    *row_name = '\0';
+}
+
+/*
  * Convert zero indexed row and column to an Excel style A1 cell reference.
  */
 void
@@ -126,7 +156,7 @@ lxw_rowcol_to_cell(char *cell_name, lxw_row_t row, lxw_col_t col)
     pos = strlen(cell_name);
 
     /* Add the row to the cell. */
-    lxw_snprintf(&cell_name[pos], LXW_MAX_ROW_NAME_LENGTH, "%d", ++row);
+    _row_to_name(&cell_name[pos], row);
 }
 
 /*
@@ -149,7 +179,7 @@ lxw_rowcol_to_cell_abs(char *cell_name, lxw_row_t row, lxw_col_t col,
         cell_name[pos++] = '$';
 
     /* Add the row to the cell. */
-    lxw_snprintf(&cell_name[pos], LXW_MAX_ROW_NAME_LENGTH, "%d", ++row);
+    _row_to_name(&cell_name[pos], row);
 }
 
 /*
