@@ -76,15 +76,18 @@ lxw_col_to_name(char *col_name, lxw_col_t col_num, uint8_t absolute)
     uint8_t pos = 0;
     size_t len;
     size_t i;
+    uint32_t col_index;
 
-    /* Change from 0 index to 1 index. */
-    col_num++;
+    /* Change from 0 index to 1 index. This is done in a wider type since the
+     * increment wraps to 0 for the maximum lxw_col_t value, which would skip
+     * the loop below and leave the caller's buffer unwritten. */
+    col_index = (uint32_t) col_num + 1;
 
     /* Convert the column number to a string in reverse order. */
-    while (col_num) {
+    while (col_index) {
 
         /* Get the remainder in base 26. */
-        int remainder = col_num % 26;
+        int remainder = col_index % 26;
 
         if (remainder == 0)
             remainder = 26;
@@ -94,7 +97,7 @@ lxw_col_to_name(char *col_name, lxw_col_t col_num, uint8_t absolute)
         col_name[pos] = '\0';
 
         /* Get the next order of magnitude. */
-        col_num = (col_num - 1) / 26;
+        col_index = (col_index - 1) / 26;
     }
 
     if (absolute) {
