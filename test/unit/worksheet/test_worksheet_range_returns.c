@@ -105,6 +105,15 @@ CTEST(worksheet, bound_checks01) {
     err = worksheet_set_column(worksheet, MAX_COL, 6, 17, NULL);
     ASSERT_EQUAL(LXW_ERROR_WORKSHEET_INDEX_OUT_OF_RANGE, err);
 
+    err = worksheet_repeat_columns(worksheet, 0, MAX_COL);
+    ASSERT_EQUAL(LXW_ERROR_WORKSHEET_INDEX_OUT_OF_RANGE, err);
+
+    err = worksheet_repeat_columns(worksheet, MAX_COL, 0);
+    ASSERT_EQUAL(LXW_ERROR_WORKSHEET_INDEX_OUT_OF_RANGE, err);
+
+    err = worksheet_repeat_rows(worksheet, 0, MAX_ROW);
+    ASSERT_EQUAL(LXW_ERROR_WORKSHEET_INDEX_OUT_OF_RANGE, err);
+
     /* Tests array formula strings. */
     err = worksheet_write_array_formula(worksheet, 0, 0, 0, 0, "{", NULL);
     ASSERT_EQUAL(LXW_ERROR_PARAMETER_IS_EMPTY, err);

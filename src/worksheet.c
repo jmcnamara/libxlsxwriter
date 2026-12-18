@@ -10250,7 +10250,7 @@ worksheet_repeat_columns(lxw_worksheet *self, lxw_col_t first_col,
         first_col = tmp_col;
     }
 
-    err = _check_dimensions(self, last_col, 0, LXW_IGNORE, LXW_IGNORE);
+    err = _check_dimensions(self, 0, last_col, LXW_IGNORE, LXW_IGNORE);
     if (err)
         return err;
 

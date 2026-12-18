@@ -11,6 +11,8 @@
 
 #include "../../../include/xlsxwriter/utility.h"
 
+#include <string.h>
+
 // Test _xl_col_to_name().
 CTEST(utility, lxw_col_to_name) {
 
@@ -41,4 +43,24 @@ CTEST(utility, lxw_col_to_name) {
     TEST_COL_TO_NAME(256, 1, "$IW");
     TEST_COL_TO_NAME(16383, 1, "$XFD");
     TEST_COL_TO_NAME(16384, 1, "$XFE");
+}
+
+// Test that lxw_col_to_name() writes a terminated string for the maximum
+// lxw_col_t value and stays within the bounds of the caller's buffer.
+CTEST(utility, lxw_col_to_name_max_col) {
+
+    char buffer[LXW_MAX_COL_NAME_LENGTH + 32];
+    size_t i;
+
+    // Fill the buffer with a marker so that an unwritten, or unterminated,
+    // buffer is visible, and add a guard area after the part of the buffer
+    // that the function owns.
+    memset(buffer, '~', sizeof(buffer));
+
+    lxw_col_to_name(buffer, 65535, LXW_FALSE);
+
+    ASSERT_STR("CRXP", buffer);
+
+    for (i = LXW_MAX_COL_NAME_LENGTH; i < sizeof(buffer); i++)
+        ASSERT_EQUAL('~', buffer[i]);
 }
